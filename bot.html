@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appremium Store Bot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="chat-window">
+        <div class="header">
+            <h1>Appremium Store</h1>
+            <button class="btn-reset" onclick="resetChat()">RESET</button>
+        </div>
+        <div id="chat-content"></div>
+    </div>
+
+    <script>
+        const chatContent = document.getElementById('chat-content');
+        let cart = JSON.parse(localStorage.getItem('appremium_cart')) || [];
+        let isInputtingQty = false;
+
+        const chatWindow = document.getElementById('chat-window');
+        const header = document.querySelector('.header');
+
+        let isDragging = false;
+        let offset = { x: 0, y: 0 };
+
+        // 1. Saat Mouse Ditekan (Start Drag)
+        header.addEventListener('mousedown', (e) => {
+            if (window.innerWidth <= 600) return;
+            isDragging = true;
+
+            // Hitung jarak kursor dari tepi elemen agar tidak melompat
+            offset.x = e.clientX - chatWindow.offsetLeft;
+            offset.y = e.clientY - chatWindow.offsetTop;
+
+            header.style.cursor = 'grabbing';
+        });
+
+        // 2. Saat Mouse Bergerak (Process Drag)
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+
+            if (window.innerWidth <= 600) {
+                isDragging = false;
+                return;
+            }
+
+            // Hitung posisi baru
+            let newX = e.clientX - offset.x;
+            let newY = e.clientY - offset.y;
+
+            // Terapkan posisi ke chat window
+            chatWindow.style.position = 'fixed'; // Pastikan fixed agar bisa bebas pindah
+            chatWindow.style.left = newX + 'px';
+            chatWindow.style.top = newY + 'px';
+            chatWindow.style.margin = '0'; // Matikan auto-center (flexbox body)
+            chatWindow.style.bottom = 'auto'; // Reset jika ada bottom default
+            chatWindow.style.right = 'auto';  // Reset jika ada right default
+        });
+
+        // 3. Saat Mouse Dilepas (End Drag)
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            header.style.cursor = window.innerWidth <= 600 ? 'default' : 'grab';
+        });
+
+        const productData = {
+            "Alight Motion": {
+                desc: "┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  ALIGHT MOTION - 90 HARI\n┊ PRIVATE\n\n┊  Stok: (91) - Rp3.000",
+                    "┊  ALIGHT MOTION - 270 HARI\n┊ PRIVATE\n\n┊  Stok: (98) - Rp4.000",
+                    "┊  ALIGHT MOTION - 365 HARI\n┊ PRIVATE\n\n┊  Stok: (12) - Rp5.000",
+                    "┊  ALIGHT MOTION - 90 HARI -  (100 AKUN)\n┊ PRIVATE\n\n┊   Stok: (0) - Rp5.000 ",
+                    "┊  ALIGHT MOTION - 270 HARI -  (100 AKUN)\n┊ PRIVATE \n\n┊   Stok: (300) - Rp7.000 ",
+                    "┊  ALIGHT MOTION - 365 HARI-  (100 AKUN)\n┊ PRIVATE \n\n┊   Stok: (0) - Rp11.000 "
+                ]
+            },
+            "Canva": {
+                desc: "Semua fitur canva pro ada di canva edu template premium, font, elemen, background remover, brand kit, semuanya lengkap!\n\n→ Canva Edu lebih strong dan lebih lengkap daripada canva pro.\n→ Durasi langsung full, tanpa renew.\n\n┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  CANVA EDU MEMBER - LIFETIME\n┊ PRIVATE\n\n┊  Stok: (45) - Rp5.000",
+                    "┊  CANVA EDU OWNER - LIFETIME\n┊ PRIVATE\n\n┊   Stok: (0) - Rp23.000",
+                    "┊  CANVA PRO + DESIGNER - 30 HARI\n┊ VIA INVITE\n\n┊   Stok: (40) - Rp3.000",
+                    "┊  CANVA PRO + DESIGNER - 365 HARI\n┊ VIA INVITE\n\n┊   Stok: (33) - Rp5.500",
+                    "┊  CANVA PRO + DESIGNER - SEUMUR HIDUP\n┊ VIA INVITE\n\n┊   Stok: (0) - Rp17.000",
+                    "┊  CANVA PRO + DESIGNER + OWNER TEAM - 1 BULAN\n┊ PRIVATE\n\n┊   Stok: (45) - Rp4.500"
+                ]
+            },
+            "Capcut": {
+                desc: "INFO TERBARU CAPCUT PRO\nSekarang tersedia 3 pilihan method yang bisa disesuaikan dengan kebutuhan kamu:\n\n1. Lama\n→ Garansi 3 hari\n→ Masih ada kemungkinan backfree\n→ Ini metode yang juga digunakan oleh banyak store lain\n\n2. AntiBF\n→ Garansi lebih lama\n→ Akun strong\n→ Hanya ada disini ! kami yang pertama menemukan metode ini\n→ Lebih stabil, aman, dan sangat direkomendasikan\n\n3. AutoRenew\n→ Full garansi\n→ Otomatis tanpa lapor bot / admin\n→ Sudah teruji 100% bakal bisa dipake sampe 1 bulan\n→ Hanya ada varian 1 bulan\n\nRekomendasi: METHOD ANTIBF\n\n┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  CAPCUT - 35 HARI - PRIVATE\n\n┊ Stok: (104) - Rp5.000",
+                    "┊  CAPCUT - 28 HARI - PRIVATE\n\n┊ Stok: (115) - Rp4.000",
+                    "┊  CAPCUT - 21 HARI - PRIVATE\n\n┊ Stok: (159) - Rp3.500",
+                    "┊  CAPCUT - 14 HARI - PRIVATE\n\n┊ Stok: (0) - Rp3.000",
+                    "┊  CAPCUT - 35 HARI - PRIVATE (ANTI BF)\n\n┊ Stok: (173) - Rp8.000",
+                    "┊  CAPCUT - 28 HARI - PRIVATE (ANTI BF)\n\n┊ Stok: (173) - Rp6.000",
+                    "┊  CAPCUT - 21 HARI - PRIVATE (ANTI BF)\n\n┊ Stok: (173) - Rp5.000",
+                    "┊  CAPCUT - 14 HARI - PRIVATE (ANTI BF)\n\n┊ Stok: (173) - Rp4.000",
+                    "┊  CAPCUT - 30 HARI - PRIVATE (AUTO RENEW)\n\n┊ Stok: (0) - Rp5.000"
+                ]
+            },
+            "Chat GPT": {
+                desc: "┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  CHAT GPT 5.0 PLUS - 30 HARI - PRIVATE\n\n┊ Stok: (0) - Rp17.000",
+                    "┊  CHAT GPT GO - 365 HARI - PRIVATE\n\n┊ Stok: (0) - Rp10.000"
+                ]
+            },
+            "PicsArt": {
+                desc: "┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  PICSART - 30 HARI - PRIVATE\n\n┊ Stok: (0) - Rp4.000",
+                    "┊  PICSART - 30 HARI - PRIVATE (5 AKUN)\n\n┊ Stok: (0) - Rp7.000"
+                ]
+            },
+            "Prime Video": {
+                desc: "┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  PRIME VIDEO - 30 HARI - PRIVATE\n\n┊ Stok: (8) - Rp8.000",
+                    "┊  PRIME VIDEO - 30 HARI - SHARING\n\n┊ Stok: (0) - Rp5.000",
+                    "┊  PRIME VIDEO - 30 HARI - PRIVATE (10 AKUN)\n\n┊ Stok: (80) - Rp57.000"
+                ]
+            },
+            "Spotify": {
+                desc: "┊VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  SPOTIFY FAMPLAN - 30 HARI - PRIVATE\n\n┊ Stok: (0) - Rp12.000",
+                    "┊  PERPANJANG SPOTIFY FAMPLAN - 30 HARI - PRIVATE\n\n┊ Stok: (0) - Rp12.000",
+                    "┊  SPOTIFY STUDENT - 30 HARI - PRIVATE\n\n┊ Stok: (0) - Rp5.000",
+                    "┊  SPOTIFY INDIVIDUAL - 30 HARI - PRIVATE\n\n┊ Stok: (0) - Rp12.000",
+                    "┊  SPOTIFY INDIVIDUAL - 90 HARI - PRIVATE\n\n┊ Stok: (0) - Rp27.000"
+                ]
+            },
+            "Video Platinum": {
+                desc: "┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  VIDIO PLATINUM TV - 365 HARI - PRIVATE\n\n┊ Stok: (0) - Rp5.500",
+                    "┊  VIDIO PLATINUM MOBILE - 30 HARI - PRIVATE\n\n┊ Stok: (150) - Rp20.000",
+                    "┊  VIDIO PLATINUM ALL DEVICE - 30 HARI - PRIVATE\n\n┊ Stok: (9) - Rp33.000"
+                ]
+            },
+            "Viu": {
+                desc: "┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  VIU PREMIUM - 365 HARI - PRIVATE\n\n┊ Stok: (284) - Rp3.000",
+                    "┊  VIU PREMIUM - LIFETIME - PRIVATE\n\n┊ Stok: (444) - Rp5.000",
+                    "┊  VIU PREMIUM - 365 HARI - PRIVATE (100 AKUN)\n\n┊ Stok: (0) - Rp12.500",
+                    "┊  VIU PREMIUM - LIFETIME - PRIVATE (100 AKUN)\n\n┊ Stok: (0) - Rp18.000"
+                ]
+            },
+            "WeTV": {
+                desc: "┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊  WETV PREMIUM - 30 HARI - PRIVATE\n\n┊ Stok: (6) - Rp26.000",
+                    "┊  WETV PREMIUM - 30 HARI - SHARING 6U\n\n┊ Stok: (57) - Rp6.000"
+                ]
+            },
+            "YouTube": {
+                desc: "┊ VARIASI, STOK - HARGA",
+                variants: [
+                    "┊・YOUTUBE INDPLAN - 1 BULAN - PRIVATE\n\n┊ Stok: (0) - Rp7.000"
+                ]
+            }
+        };
+
+        function saveChat() {
+            localStorage.setItem('appremium_full_history', chatContent.innerHTML);
+            localStorage.setItem('appremium_cart', JSON.stringify(cart));
+        }
+
+        // 2. FUNGSI MUAT (Dengan Re-binding Event)
+        function loadChat() {
+            const history = localStorage.getItem('appremium_full_history');
+            if (history) {
+                chatContent.innerHTML = history;
+                reattachEvents();
+                chatContent.scrollTop = chatContent.scrollHeight;
+            } else {
+                startFirstChat();
+            }
+        }
+
+        // 3. FUNGSI UNTUK MEMASANG ULANG EVENT LISTENER
+        function reattachEvents() {
+            // Pasang kembali klik untuk tombol menu utama
+            chatContent.querySelectorAll('.btn-choice').forEach(btn => {
+                if (btn.innerText !== "Tambah Produk" && btn.innerText !== "Batal") {
+                    btn.onclick = () => selectProduct(btn.innerText);
+                }
+            });
+
+            // Pasang kembali klik untuk item harga
+            chatContent.querySelectorAll('.price-item').forEach(item => {
+                if (!item.classList.contains('disabled')) {
+                    item.onclick = () => showQtySelector(item.innerText);
+                }
+            });
+
+            // Pasang kembali klik untuk tombol "Pilih produk lain"
+            chatContent.querySelectorAll('.btn-other').forEach(btn => {
+                btn.onclick = function () {
+                    this.remove();
+                    addMessage("Silakan pilih produk lainnya:", 'bot');
+                    renderProductGrid();
+                };
+            });
+
+            // Pasang kembali klik untuk tombol qty dan order jika ada di layar
+            chatContent.querySelectorAll('.counter-container').forEach(container => {
+                const counterId = container.querySelector('.qty-val').id;
+                const boxId = container.id;
+                const nextBtn = container.querySelector('.btn-next');
+
+                // Re-assign fungsi +/-
+                container.querySelectorAll('.btn-qty')[0].onclick = () => updateQty(counterId, -1);
+                container.querySelectorAll('.btn-qty')[1].onclick = () => updateQty(counterId, 1);
+
+                // Re-assign fungsi lanjut (perlu parsing manual data dari UI)
+                // Namun untuk keamanan, lebih baik user memilih ulang produk jika refresh di tengah input qty.
+            });
+        }
+
+        function resetChat() {
+            localStorage.removeItem('appremium_full_history');
+            localStorage.removeItem('appremium_cart');
+            cart = [];
+            isInputtingQty = false;
+            chatContent.innerHTML = '';
+            startFirstChat();
+        }
+
+        function startFirstChat() {
+            addMessage("Hi, saya appremium.store_bot", 'bot');
+            renderProductGrid();
+        }
+
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `msg ${sender}`;
+            msgDiv.innerText = text;
+            chatContent.appendChild(msgDiv);
+            chatContent.scrollTop = chatContent.scrollHeight;
+            saveChat();
+        }
+
+        function renderProductGrid() {
+            const container = document.createElement('div');
+            container.className = 'options-container';
+            Object.keys(productData).forEach(product => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-choice';
+                btn.innerText = product;
+                btn.onclick = () => selectProduct(product);
+                container.appendChild(btn);
+            });
+            chatContent.appendChild(container);
+            chatContent.scrollTop = chatContent.scrollHeight;
+            saveChat();
+        }
+
+        function selectProduct(name) {
+            // Hapus tombol grid lama agar tidak duplikat jika diinginkan, 
+            // atau biarkan saja sesuai gaya chat bot.
+            addMessage(name, 'user');
+            setTimeout(() => {
+                const product = productData[name];
+                addMessage(product.desc, 'bot');
+                const listContainer = document.createElement('div');
+                listContainer.className = 'price-list-container';
+                product.variants.forEach(variant => {
+                    const itemBtn = document.createElement('div');
+                    const isOutOfStock = variant.includes("(0)");
+                    itemBtn.className = `price-item ${isOutOfStock ? 'disabled' : ''}`;
+                    itemBtn.innerText = variant;
+                    if (!isOutOfStock) {
+                        itemBtn.onclick = () => showQtySelector(variant);
+                    }
+                    listContainer.appendChild(itemBtn);
+                });
+                chatContent.appendChild(listContainer);
+
+                const otherBtn = document.createElement('button');
+                otherBtn.className = 'btn-other';
+                otherBtn.innerText = '↺ Pilih produk lain';
+                otherBtn.onclick = function () {
+                    this.remove();
+                    addMessage("Silakan pilih produk lainnya:", 'bot');
+                    renderProductGrid();
+                };
+
+                chatContent.appendChild(otherBtn);
+                chatContent.scrollTop = chatContent.scrollHeight;
+                saveChat(); // Simpan daftar harga
+            }, 500);
+        }
+
+        function handleCancelQty(boxId) {
+            document.querySelectorAll('.price-item').forEach(item => item.classList.remove('locked'));
+            const qtyContainer = document.getElementById(boxId);
+            if (qtyContainer) {
+                qtyContainer.remove();
+            }
+
+            isInputtingQty = false;
+
+            // Opsional: Jika Anda ingin menambahkan pesan chat saat batal
+            addMessage("Batal", 'user');
+
+            setTimeout(() => {
+                addMessage("Pemilihan produk dibatalkan.", 'bot');
+                renderProductGrid();
+            }, 500);
+        }
+
+        // function showQtySelector(variantFullText) {
+        //     const cleanName = variantFullText.replace('┊・', '').replace('┊', '').trim();
+        //     const priceMatch = variantFullText.match(/Rp([\d.]+)/);
+        //     const unitPrice = priceMatch ? parseInt(priceMatch[1].replace(/\./g, '')) : 0;
+        //     const safeNameForJS = cleanName.replace(/\n/g, ' ').replace(/'/g, "\\'");
+
+        //     localStorage.setItem('pending_order', JSON.stringify({
+        //         name: safeNameForJS,
+        //         price: unitPrice,
+        //         display: cleanName
+        //     }));
+
+        //     addMessage(cleanName, 'user');
+        //     renderQtyBox(safeNameForJS, unitPrice, cleanName);
+
+        //     function renderQtyBox(safeName, price, displayName) {
+        //         const boxId = 'box-active';
+        //         const counterId = 'qty-active';
+
+        //         const container = document.createElement('div');
+        //         container.id = boxId;
+        //         container.className = 'msg bot counter-container';
+        //         container.innerHTML = `
+        //         <div>┊ Masukan jumlah produk</div>
+        //         <div>┊ Jumlah: <span id="${counterId}" class="qty-val">1</span></div>
+        //         <div class="counter-controls">
+        //             <button class="btn-qty" onclick="updateQty('${counterId}', -1)"><i class="fa-solid fa-minus"></i></button>
+        //             <button class="btn-qty" onclick="updateQty('${counterId}', 1)"><i class="fa-solid fa-plus"></i></button>
+        //         </div>
+        //         <div class="btn-action-group">
+        //             <button class="btn-choice" style="margin-top:0; flex: 1;background-color: var(--danger);color: #fff;border: none;" onclick="handleCancelQty()">Batal</button>
+        //             <button class="btn-choice" style="margin-top:0; flex: 1;" onclick="renderProductGrid()">Tambah Produk</button>
+        //             <button class="btn-next" style="flex: 1;border: none;" onclick="processOrder('${safeName}', ${price}, '${counterId}', '${boxId}')">Lanjutkan</button>
+        //         </div>
+        //     `;
+        //         chatContent.appendChild(container);
+        //         chatContent.scrollTop = chatContent.scrollHeight;
+        //         saveChat();
+        //     }
+        // }
+
+        function showQtySelector(variantFullText) {
+            document.querySelectorAll('.price-item').forEach(item => item.classList.add('locked'));
+            if (isInputtingQty) return;
+            isInputtingQty = true;
+            const cleanName = variantFullText.replace('┊・', '').replace('┊', '').trim();
+            const priceMatch = variantFullText.match(/Rp([\d.]+)/);
+            const unitPrice = priceMatch ? parseInt(priceMatch[1].replace(/\./g, '')) : 0;
+            const safeName = cleanName.split('\n')[0].trim();
+
+            addMessage(safeName, 'user');
+
+            const boxId = 'box-' + Date.now();
+            const counterId = 'qty-' + Date.now();
+
+            const container = document.createElement('div');
+            container.id = boxId;
+            container.className = 'msg bot counter-container';
+            container.innerHTML = `
+            <div>┊ Masukan jumlah produk</div>
+            <div>┊ Jumlah: <span id="${counterId}" class="qty-val">1</span></div>
+            <div class="counter-controls">
+                <button class="btn-qty" onclick="updateQty('${counterId}', -1)"><i class="fa-solid fa-minus"></i></button>
+                <button class="btn-qty" onclick="updateQty('${counterId}', 1)"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div class="btn-action-group">
+                <button class="btn-choice btn-cancel" onclick="handleCancelQty('${boxId}')">Batal</button>
+                <button class="btn-choice btn-add-product" onclick="addToCart('${safeName}', ${unitPrice}, '${counterId}', '${boxId}')">Tambah Produk</button>
+                <button class="btn-next btn-next" onclick="processFinalOrder('${safeName}', ${unitPrice}, '${counterId}', '${boxId}')">Lanjutkan</button>
+            </div>
+        `;
+            chatContent.appendChild(container);
+            chatContent.scrollTop = chatContent.scrollHeight;
+            saveChat();
+        }
+
+        function updateQty(id, change) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let newValue = parseInt(el.innerText) + change;
+            if (newValue < 1) newValue = 1;
+            el.innerText = newValue;
+        }
+
+        function addToCart(name, price, qtyId, boxId) {
+            // document.querySelectorAll('.price-item').forEach(item => item.classList.remove('locked'));
+            const qty = parseInt(document.getElementById(qtyId).innerText);
+            cart.push({ name, price, qty });
+
+            document.getElementById(boxId).remove();
+            isInputtingQty = false;
+            addMessage(`Tambah Produk (${name} x${qty})`, 'user');
+
+            setTimeout(() => {
+                addMessage(`Berhasil ditambahkan ke keranjang! Ada ${cart.length} item. Pilih produk lain?`, 'bot');
+                renderProductGrid();
+            }, 500);
+        }
+
+        function processOrder(productName, unitPrice, counterId, boxId) {
+            const qtyEl = document.getElementById(counterId);
+            if (!qtyEl) return;
+            const qty = parseInt(qtyEl.innerText);
+            const boxElement = document.getElementById(boxId);
+            if (boxElement) boxElement.remove();
+            showOrderFormat(productName, unitPrice, qty);
+        }
+
+        function processFinalOrder(name, price, qtyId, boxId) {
+            // document.querySelectorAll('.price-item').forEach(item => item.classList.remove('locked'));
+            const qty = parseInt(document.getElementById(qtyId).innerText);
+            // Tambahkan item terakhir ke keranjang sebelum checkout
+            cart.push({ name, price, qty });
+
+            if (document.getElementById(boxId)) document.getElementById(boxId).remove();
+            isInputtingQty = false;
+            showOrderFormat();
+        }
+
+        // function showOrderFormat(productName, unitPrice, qty) {
+        //     const hargaProduk = unitPrice * qty;
+        //     const total = hargaProduk + 100;
+        //     const timeString = new Date().toLocaleTimeString('en-US', { hour12: true });
+
+        //     const formatText = `┊  FORMAT PEMESANAN\n┊\n┊  Produk: ${productName.split('\n')[0]}\n┊  Harga: Rp${hargaProduk.toLocaleString('id-ID')}\n┊  Jumlah: ${qty}\n┊  Admin: Rp100\n┊  Total: Rp${total.toLocaleString('id-ID')}\n┊  Pastikan saldo Anda cukup.\n \nTime: ${timeString}`;
+
+        //     const container = document.createElement('div');
+        //     container.id = "active-order-container";
+        //     container.className = 'msg bot order-container';
+        //     container.innerHTML = `
+        //     <div style="white-space: pre-wrap;">${formatText}</div>
+        //     <div class="btn-action-group">
+        //         <button class="btn-cancel" onclick="handleCancel()">Batal</button>
+        //         <button class="btn-order" onclick="handleConfirm('${productName}', ${total})">Pesan</button>
+        //     </div>
+        // `;
+        //     chatContent.appendChild(container);
+        //     chatContent.scrollTop = chatContent.scrollHeight;
+        //     saveChat();
+        // }
+
+        function showOrderFormat() {
+            let totalHargaProduk = 0;
+            let detailProduk = "";
+
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.qty;
+                totalHargaProduk += subtotal;
+                detailProduk += `┊  ${index + 1}. ${item.name} (x${item.qty})\n`;
+            });
+
+            const biayaAdmin = 123;
+            const totalBayar = totalHargaProduk + biayaAdmin;
+            const timeString = new Date().toLocaleTimeString('en-US', { hour12: true });
+
+            const formatText = `┊  FORMAT PEMESANAN\n┊\n${detailProduk}┊\n┊  Harga: Rp${totalHargaProduk.toLocaleString('id-ID')}\n┊  Admin: Rp${biayaAdmin}\n┊  Total: Rp${totalBayar.toLocaleString('id-ID')}\n┊  Pastikan saldo Anda cukup.\n \nTime: ${timeString}`;
+
+            const container = document.createElement('div');
+            container.id = "active-order-container";
+            container.className = 'msg bot order-container';
+            container.innerHTML = `
+            <div style="white-space: pre-wrap;">${formatText}</div>
+            <div class="btn-action-group">
+                <button class="btn-cancel" onclick="handleCancel()">Batal</button>
+                <button class="btn-order" onclick="handleConfirm(${totalBayar})">Pesan</button>
+            </div>
+        `;
+            chatContent.appendChild(container);
+            chatContent.scrollTop = chatContent.scrollHeight;
+            saveChat();
+        }
+
+        function handleCancel() {
+            document.getElementById("active-order-container").remove();
+            cart = []; // Kosongkan keranjang jika batal total
+            addMessage("Batal", 'user');
+            setTimeout(() => {
+                addMessage("Pesanan dibatalkan.", 'bot');
+                renderProductGrid();
+            }, 500);
+        }
+
+        function handleConfirm(total) {
+            // 1. Ambil teks dari elemen format pemesanan sebelum dihapus
+            const orderContainer = document.getElementById("active-order-container");
+            const orderText = orderContainer.querySelector('div').innerText;
+
+            // 2. Hapus kontainer dari chat
+            orderContainer.remove();
+
+            // 3. Reset keranjang
+            cart = [];
+            addMessage("Pesan", 'user');
+
+            setTimeout(() => {
+                addMessage(`Pesanan sedang dialihkan ke WhatsApp...\nTotal: Rp${total.toLocaleString('id-ID')}`, 'bot');
+                saveChat();
+
+                // 4. LOGIKA WHATSAPP
+                const phoneNumber = "6285624923751"; // GANTI dengan nomor WhatsApp Anda (Gunakan kode negara, tanpa +)
+                const encodedText = encodeURIComponent(orderText);
+                const waUrl = `https://wa.me/${phoneNumber}?text=${encodedText}`;
+
+                // Buka WhatsApp di tab baru
+                window.open(waUrl, '_blank');
+            }, 500);
+        }
+        window.onload = loadChat;
+    </script>
+
+</body>
+
+</html>
